@@ -1141,7 +1141,7 @@ function siralama(){
    durumYazi.textContent="🟢 Online sıralama (ilk 100)";doldur(liste);
   }catch(e){
    console.warn(e);
-   durumYazi.textContent="🔴 Online sıralamaya ulaşılamadı. Yalnızca bu cihazdaki hesaplar gösteriliyor.";
+   durumYazi.textContent=ONLINE_ACIK?"🔴 Online sıralamaya ulaşılamadı. Yalnızca bu cihazdaki hesaplar gösteriliyor.":"⚪ Online sıralama sadece oyun sitesinde açık. Burada yalnızca bu cihazdaki hesaplar görünür.";
    doldur(Object.entries(hesaplar.liste).map(([n,d])=>({...acikKayit(d),ben:n===no})));
   }
  })();
@@ -1158,7 +1158,12 @@ async function istek(url,secenek){
  return v;
 }
 const jetonlar={},girisler={};
+// Online sıralama yalnızca gerçek oyun sitesinde çalışır. Önizleme, indirilen dosya veya başka adreste açılınca
+// her seferinde yeni (anonim) online hesap oluşup sıralamada kopya kalabalığı yaratıyordu.
+const ONLINE_SITELER=["oyun.freethe141.workers.dev"];
+const ONLINE_ACIK=ONLINE_SITELER.includes(location.hostname);
 function onlineGiris(no){
+ if(!ONLINE_ACIK)return Promise.reject(new Error("Online sıralama sadece oyun sitesinde açık."));
  const j=jetonlar[no];
  if(j&&j.son>Date.now())return Promise.resolve(j);
  return girisler[no]??=(async()=>{
